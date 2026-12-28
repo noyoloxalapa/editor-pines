@@ -1,6 +1,6 @@
 <!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><title>Editor de pines</title>
 <style>
-*{box-sizing:border-box}body{margin:0;padding:14px;background:#f3f5f9;color:#182235;font-family:system-ui,sans-serif}main{max-width:900px;margin:auto}h1{font-size:25px;margin:4px 0}p{color:#5d6879;line-height:1.45}section{background:white;border:1px solid #dfe5ee;border-radius:15px;padding:15px;margin:12px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}.slot{border:1px solid #dfe5ee;border-radius:12px;padding:10px;min-width:0}.slot b{display:block;margin-bottom:8px}.thumb{width:100%;max-width:115px;aspect-ratio:1;border-radius:50%;border:1px dashed #9ba8ba;background:#f1f4f8;margin:5px auto 10px;display:flex;align-items:center;justify-content:center;overflow:hidden;color:#657186;font-size:12px}.thumb img{width:100%;height:100%;object-fit:cover}input[type=file]{display:block;width:100%;font-size:12px;margin-top:7px}select,input[type=number]{width:100%;padding:10px;border:1px solid #cbd4e1;border-radius:9px;background:white;font:inherit}label{font-size:13px;font-weight:650}.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}button{border:0;border-radius:10px;background:#285fbd;color:white;font-weight:650;padding:11px 14px;margin:7px 6px 0 0;font:inherit}.preview{background:#e9edf3;padding:12px;overflow:auto;text-align:center;border-radius:12px}#sheet{background:white;position:relative;margin:auto;box-shadow:0 1px 8px #0002}.circle{position:absolute;border:1px dashed #7b8798;border-radius:50%;overflow:hidden;background:#f1f3f6}.circle img{width:100%;height:100%;object-fit:cover;touch-action:none;user-select:none;-webkit-user-drag:none}.circle{touch-action:none}.hint{font-size:12px;color:#6b7688}@media print{body{padding:0;background:white}.no-print{display:none!important}section{border:0;padding:0;margin:0}.preview{padding:0;background:white}#sheet{box-shadow:none}}
+*{box-sizing:border-box}body{margin:0;padding:14px;background:#f3f5f9;color:#182235;font-family:system-ui,sans-serif}main{max-width:900px;margin:auto}h1{font-size:25px;margin:4px 0}p{color:#5d6879;line-height:1.45}section{background:white;border:1px solid #dfe5ee;border-radius:15px;padding:15px;margin:12px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}.slot{border:1px solid #dfe5ee;border-radius:12px;padding:10px;min-width:0}.slot b{display:block;margin-bottom:8px}.thumb{width:100%;max-width:115px;aspect-ratio:1;border-radius:50%;border:1px dashed #9ba8ba;background:#f1f4f8;margin:5px auto 10px;display:flex;align-items:center;justify-content:center;overflow:hidden;color:#657186;font-size:12px}.thumb img{width:100%;height:100%;object-fit:cover}input[type=file]{display:block;width:100%;font-size:12px;margin-top:7px}select,input[type=number]{width:100%;padding:10px;border:1px solid #cbd4e1;border-radius:9px;background:white;font:inherit}label{font-size:13px;font-weight:650}.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}button{border:0;border-radius:10px;background:#285fbd;color:white;font-weight:650;padding:11px 14px;margin:7px 6px 0 0;font:inherit}.preview{background:#e9edf3;padding:12px;overflow:auto;text-align:center;border-radius:12px}#sheet{background:white;position:relative;margin:auto;box-shadow:0 1px 8px #0002}.circle{position:absolute;border:1px dashed #7b8798;border-radius:50%;overflow:hidden;background:#f1f3f6}.circle img{position:absolute;left:-25%;top:-25%;width:150%;height:150%;object-fit:cover;max-width:none;touch-action:none;user-select:none;-webkit-user-drag:none}.circle{touch-action:none}.hint{font-size:12px;color:#6b7688}@media print{body{padding:0;background:white}.no-print{display:none!important}section{border:0;padding:0;margin:0}.preview{padding:0;background:white}#sheet{box-shadow:none}}
 </style></head><body><main><h1>Editor de pines</h1><p class="hint">Versión 2.1 · Ajuste directo con el dedo</p><p>Selecciona una imagen distinta en cada pin. Los selectores de fotos están visibles debajo de cada círculo.</p>
 <section class="no-print"><b>1. Cargar imágenes por pin</b><p class="hint">Toca “Seleccionar imagen” en cada recuadro. Puedes elegir fotos de tu iPhone o de Archivos.</p><div class="grid"><div class="slot"><b>Pin 1</b><div class="thumb" id="thumb1">Sin imagen</div><label>Seleccionar imagen<input type="file" accept="image/*" id="file1" onchange="handleFile(event,1)"></label></div>
 <div class="slot"><b>Pin 2</b><div class="thumb" id="thumb2">Sin imagen</div><label>Seleccionar imagen<input type="file" accept="image/*" id="file2" onchange="handleFile(event,2)"></label></div>
@@ -26,40 +26,41 @@ const images={};
 const crops={};
 function cropFor(i){if(!crops[i])crops[i]={x:0,y:0,scale:1};return crops[i];}
 function applyCrop(img,i,circle){
- const q=cropFor(i);
+ const q=cropFor(i),w=circle.clientWidth,h=circle.clientHeight;
+ const maxX=Math.max(0,(w*(1.5*q.scale-1))/2);
+ const maxY=Math.max(0,(h*(1.5*q.scale-1))/2);
+ q.x=Math.max(-maxX,Math.min(maxX,q.x));
+ q.y=Math.max(-maxY,Math.min(maxY,q.y));
  img.style.transformOrigin='center center';
  img.style.transform='translate3d('+q.x+'px,'+q.y+'px,0) scale('+q.scale+')';
 }
 function enableCrop(circle,img,i){
- let pointers=new Map(), lastPinch=0;
- circle.style.touchAction='none';
- img.style.touchAction='none';
+ const active=new Map();
  circle.addEventListener('pointerdown',e=>{
    e.preventDefault();
    circle.setPointerCapture(e.pointerId);
-   pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
-   lastPinch=0;
+   active.set(e.pointerId,{x:e.clientX,y:e.clientY});
  });
  circle.addEventListener('pointermove',e=>{
-   if(!pointers.has(e.pointerId))return;
+   if(!active.has(e.pointerId))return;
    e.preventDefault();
-   const q=cropFor(i), current=pointers.get(e.pointerId);
-   if(pointers.size===1){
-     q.x+=e.clientX-current.x;
-     q.y+=e.clientY-current.y;
-   }else if(pointers.size>=2){
-     const pts=Array.from(pointers.values());
-     const other=pts.find((_,idx)=>Array.from(pointers.keys())[idx]!==e.pointerId);
-     if(other){
-       const before=Math.hypot(current.x-other.x,current.y-other.y);
+   const q=cropFor(i),prev=active.get(e.pointerId);
+   if(active.size===1){
+     q.x+=e.clientX-prev.x;
+     q.y+=e.clientY-prev.y;
+   }else if(active.size>=2){
+     const otherEntry=Array.from(active.entries()).find(([id])=>id!==e.pointerId);
+     if(otherEntry){
+       const other=otherEntry[1];
+       const before=Math.hypot(prev.x-other.x,prev.y-other.y);
        const after=Math.hypot(e.clientX-other.x,e.clientY-other.y);
        if(before>0)q.scale=Math.max(1,Math.min(4,q.scale*after/before));
      }
    }
-   pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+   active.set(e.pointerId,{x:e.clientX,y:e.clientY});
    applyCrop(img,i,circle);
  });
- const finish=e=>{pointers.delete(e.pointerId);};
+ const finish=e=>active.delete(e.pointerId);
  circle.addEventListener('pointerup',finish);
  circle.addEventListener('pointercancel',finish);
  circle.addEventListener('lostpointercapture',finish);

@@ -19,7 +19,13 @@
 <div><label>Diámetro<select id="diam"><option value="32">32 mm</option><option value="44">44 mm</option><option value="58" selected>58 mm</option></select></label></div>
 <div><label>Separación (mm)<select id="gap"><option>2</option><option selected>3</option><option>4</option><option>5</option></select></label></div>
 <div><label>Margen (mm)<select id="margin"><option>3</option><option selected>5</option><option>8</option><option>10</option></select></label></div>
-<div><label>Cantidad de pines<input id="qty" type="number" min="1" max="12" value="2"></label></div></div><button id="layout">Actualizar vista previa</button><p class="hint">El tamaño del pin nunca se reduce. Si la cantidad excede la capacidad, necesitarás otra hoja. En la vista previa, arrastra cada foto con un dedo para centrarla; usa dos dedos para acercar o alejar.</p></section>
+<div><label>Cantidad de pines<input id="qty" type="number" min="1" max="12" value="2"></label></div></div><button id="layout">Actualizar vista previa</button><div class="controls" style="margin-top:14px">
+<div><label>Pin que quieres ajustar<select id="cropPin"><option value="1">Pin 1</option><option value="2">Pin 2</option><option value="3">Pin 3</option><option value="4">Pin 4</option><option value="5">Pin 5</option><option value="6">Pin 6</option><option value="7">Pin 7</option><option value="8">Pin 8</option><option value="9">Pin 9</option><option value="10">Pin 10</option><option value="11">Pin 11</option><option value="12">Pin 12</option></select></label></div>
+<div><label>Mover izquierda / derecha<input id="cropX" type="range" min="0" max="100" value="50"></label></div>
+<div><label>Mover arriba / abajo<input id="cropY" type="range" min="0" max="100" value="50"></label></div>
+<div><label>Zoom<input id="cropZoom" type="range" min="100" max="300" value="100"></label></div>
+</div><button type="button" id="resetCrop">Centrar foto seleccionada</button>
+<p class="hint">También puedes arrastrar la foto dentro del círculo. Si el movimiento táctil no responde, usa los controles de posición y zoom de arriba. Cada pin se ajusta por separado.</p></section>
 <section><b class="no-print">3. Vista previa</b><div class="preview"><div id="sheet"></div></div><p id="info" class="hint no-print"></p><button class="no-print" onclick="window.print()">Imprimir</button></section>
 </main><script>
 const images={};
@@ -75,5 +81,10 @@ function handleFile(event,i){
  reader.readAsDataURL(f);
 }
 function draw(){const paper=document.getElementById('paper').value==='10x15'?{w:100,h:150,name:'10 × 15 cm'}:{w:215.9,h:279.4,name:'Carta'};const p=+document.getElementById('diam').value,g=+document.getElementById('gap').value,m=+document.getElementById('margin').value,n=Math.max(1,Math.min(12,+document.getElementById('qty').value||1));const cols=Math.floor((paper.w-2*m+g)/(p+g)),rows=Math.floor((paper.h-2*m+g)/(p+g)),cap=cols*rows,shown=Math.min(n,cap),w=cols*p+(cols-1)*g,h=rows*p+(rows-1)*g,x0=(paper.w-w)/2,y0=(paper.h-h)/2;const sheet=document.getElementById('sheet');sheet.style.width=paper.w+'mm';sheet.style.height=paper.h+'mm';sheet.innerHTML='';for(let i=1;i<=shown;i++){const c=document.createElement('div');c.className='circle';c.style.width=p+'mm';c.style.height=p+'mm';c.style.left=(x0+((i-1)%cols)*(p+g))+'mm';c.style.top=(y0+Math.floor((i-1)/cols)*(p+g))+'mm';if(images[i]){const im=document.createElement('img');im.src=images[i];applyCrop(im,i);c.appendChild(im);enableCrop(c,im,i)}else{c.textContent='Pin '+i;}sheet.appendChild(c)}document.getElementById('info').textContent='Capacidad por hoja: '+cap+' | Pines mostrados: '+shown+' | Papel: '+paper.name+' | Diámetro: '+p+' mm';}
-document.getElementById('layout').addEventListener('click',draw);['paper','diam','gap','margin','qty'].forEach(id=>document.getElementById(id).addEventListener('change',draw));draw();
+function syncCropControls(){const i=+document.getElementById('cropPin').value,q=cropFor(i);document.getElementById('cropX').value=q.x;document.getElementById('cropY').value=q.y;document.getElementById('cropZoom').value=Math.round(q.scale*100);}
+function updateCropFromControls(){const i=+document.getElementById('cropPin').value,q=cropFor(i);q.x=+document.getElementById('cropX').value;q.y=+document.getElementById('cropY').value;q.scale=+document.getElementById('cropZoom').value/100;draw();}
+['cropX','cropY','cropZoom'].forEach(id=>document.getElementById(id).addEventListener('input',updateCropFromControls));
+document.getElementById('cropPin').addEventListener('change',syncCropControls);
+document.getElementById('resetCrop').addEventListener('click',()=>{const i=+document.getElementById('cropPin').value;crops[i]={x:50,y:50,scale:1};syncCropControls();draw();});
+document.getElementById('layout').addEventListener('click',draw);['paper','diam','gap','margin','qty'].forEach(id=>document.getElementById(id).addEventListener('change',draw));syncCropControls();draw();
 </script></body></html>

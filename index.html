@@ -26,7 +26,7 @@
 <div><label>Zoom<input id="cropZoom" type="range" min="100" max="300" value="100"></label></div>
 </div><button type="button" id="resetCrop">Centrar foto seleccionada</button>
 <p class="hint">También puedes arrastrar la foto dentro del círculo. Si el movimiento táctil no responde, usa los controles de posición y zoom de arriba. Cada pin se ajusta por separado.</p></section>
-<section><b class="no-print">3. Vista previa</b><div class="preview"><div id="sheet"></div></div><p id="info" class="hint no-print"></p><button class="no-print" onclick="window.print()">Imprimir</button></section>
+<section><b class="no-print">3. Vista previa</b><div class="preview"><div id="sheet"></div></div><p id="info" class="hint no-print"></p><button class="no-print" id="printButton" type="button">Imprimir / Guardar PDF</button><p id="printStatus" class="hint no-print" aria-live="polite">Si el botón no abre la impresión, usa el menú Compartir de Safari y elige Imprimir.</p></section>
 </main><script>
 const images={};
 const crops={};
@@ -86,5 +86,14 @@ function updateCropFromControls(){const i=+document.getElementById('cropPin').va
 ['cropX','cropY','cropZoom'].forEach(id=>document.getElementById(id).addEventListener('input',updateCropFromControls));
 document.getElementById('cropPin').addEventListener('change',syncCropControls);
 document.getElementById('resetCrop').addEventListener('click',()=>{const i=+document.getElementById('cropPin').value;crops[i]={x:50,y:50,scale:1};syncCropControls();draw();});
+document.getElementById('printButton').addEventListener('click',()=>{
+ const s=document.getElementById('printStatus');
+ if(typeof window.print==='function'){
+   s.textContent='Preparando la hoja para imprimir…';
+   try{window.focus();window.print();}catch(e){s.textContent='Este navegador no abrió la impresión. En Safari toca Compartir y después Imprimir.';}
+ }else{
+   s.textContent='Este navegador no permite imprimir directamente. Abre esta página en Safari y toca Compartir > Imprimir.';
+ }
+});
 document.getElementById('layout').addEventListener('click',draw);['paper','diam','gap','margin','qty'].forEach(id=>document.getElementById(id).addEventListener('change',draw));syncCropControls();draw();
 </script></body></html>
